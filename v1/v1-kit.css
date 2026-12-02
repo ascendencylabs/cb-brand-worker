@@ -1,0 +1,231 @@
+/* Ascendency V1 static kit (CB V1 Mandatory Features, 1 Dec 2026): the header strip (name, mark, "Made by Ascendency Labs",
+   clock, Welcome, What to do, Read aloud, Tour, theme), the welcome / What to do / About dialogs, the guided tour and the
+   narration transport. Ported from Ascendency Mail (public/js + css/tour.css) and the V1 kit (docs/standards/bse-001/v1-kit).
+   Every class is prefixed v1k- so it never collides with the host app. Themes follow <html data-theme>. */
+
+:root, :root[data-theme="jarvis"] {
+  --v1k-bg: #02060a; --v1k-bar: #041019; --v1k-panel: #071925; --v1k-panel-2: #0a2232;
+  --v1k-line: rgba(124, 214, 255, .16); --v1k-line-2: rgba(124, 214, 255, .3); --v1k-line-strong: rgba(150, 226, 255, .6);
+  --v1k-text: #d3ecf6; --v1k-ink: #e6f8ff; --v1k-muted: #9cbccb; --v1k-accent: #5fd6ff; --v1k-on-accent: #02060a;
+  --v1k-amber: #ffb547; --v1k-word: #ffb547; --v1k-on-word: #02060a; --v1k-scrim: rgba(1, 4, 7, .72);
+  --v1k-hover: rgba(95, 214, 255, .12); --v1k-glow: rgba(95, 214, 255, .35);
+}
+:root[data-theme="midnight"] {
+  --v1k-bg: #000000; --v1k-bar: #05070c; --v1k-panel: #0b0f1a; --v1k-panel-2: #121828;
+  --v1k-line: rgba(143, 180, 255, .16); --v1k-line-2: rgba(143, 180, 255, .3); --v1k-line-strong: rgba(170, 200, 255, .6);
+  --v1k-text: #d5dcf0; --v1k-ink: #eef2ff; --v1k-muted: #a3aecb; --v1k-accent: #8fb4ff; --v1k-on-accent: #05070c;
+  --v1k-amber: #ffb547; --v1k-word: #ffb547; --v1k-on-word: #05070c; --v1k-scrim: rgba(0, 0, 0, .72);
+  --v1k-hover: rgba(143, 180, 255, .12); --v1k-glow: rgba(143, 180, 255, .32);
+}
+:root[data-theme="black"] {
+  --v1k-bg: #000000; --v1k-bar: #000000; --v1k-panel: #0b0b0b; --v1k-panel-2: #161616;
+  --v1k-line: rgba(255, 255, 255, .16); --v1k-line-2: rgba(255, 255, 255, .3); --v1k-line-strong: rgba(255, 255, 255, .65);
+  --v1k-text: #f0f0f0; --v1k-ink: #ffffff; --v1k-muted: #b4b4b4; --v1k-accent: #f2f2f2; --v1k-on-accent: #000000;
+  --v1k-amber: #ffb547; --v1k-word: #ffb547; --v1k-on-word: #000000; --v1k-scrim: rgba(0, 0, 0, .75);
+  --v1k-hover: rgba(255, 255, 255, .1); --v1k-glow: rgba(255, 255, 255, .2);
+}
+:root[data-theme="daylight"] {
+  --v1k-bg: #eef4f7; --v1k-bar: #e3edf2; --v1k-panel: #ffffff; --v1k-panel-2: #f3f8fa;
+  --v1k-line: rgba(0, 109, 148, .18); --v1k-line-2: rgba(0, 109, 148, .32); --v1k-line-strong: rgba(0, 109, 148, .65);
+  --v1k-text: #12303f; --v1k-ink: #06283a; --v1k-muted: #3f5f6e; --v1k-accent: #006d94; --v1k-on-accent: #ffffff;
+  --v1k-amber: #8a4b00; --v1k-word: #ffd27a; --v1k-on-word: #06283a; --v1k-scrim: rgba(6, 40, 58, .45);
+  --v1k-hover: rgba(0, 109, 148, .08); --v1k-glow: rgba(0, 109, 148, .2);
+}
+:root[data-theme="white"] {
+  --v1k-bg: #ffffff; --v1k-bar: #fbfbfc; --v1k-panel: #ffffff; --v1k-panel-2: #f3f4f6;
+  --v1k-line: rgba(11, 13, 16, .14); --v1k-line-2: rgba(11, 13, 16, .26); --v1k-line-strong: rgba(11, 92, 173, .65);
+  --v1k-text: #16191d; --v1k-ink: #0b0d10; --v1k-muted: #50565e; --v1k-accent: #0b5cad; --v1k-on-accent: #ffffff;
+  --v1k-amber: #8a4b00; --v1k-word: #ffd27a; --v1k-on-word: #0b0d10; --v1k-scrim: rgba(11, 13, 16, .45);
+  --v1k-hover: rgba(11, 92, 173, .08); --v1k-glow: rgba(11, 92, 173, .18);
+}
+:root {
+  --v1k-display: "Michroma", "Eurostile", "Arial Narrow", sans-serif;
+  --v1k-read: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", system-ui, sans-serif;
+  --v1k-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --v1k-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* The V1 kit palette for Black, for hosts built on v1.css token names (--jv-*). Hosts with their own names add their own. */
+:root[data-theme="black"] {
+  --jv-void: #000000; --jv-deep: #000000; --jv-abyss: #0b0b0b; --jv-surface: 16, 16, 16;
+  --jv-cyan: #e8e8e8; --jv-ice: #ffffff; --jv-text: #f0f0f0; --jv-dim: #a8a8a8; --jv-faint: #7a7a7a;
+  --jv-line: rgba(255, 255, 255, .14); --jv-line-2: rgba(255, 255, 255, .26); --jv-line-strong: rgba(255, 255, 255, .6);
+  --jv-amber: #ffb547; --jv-green: #5ee38f; --jv-red: #ff6b6b; --jv-glow: rgba(255, 255, 255, .2); --jv-star: rgba(0, 0, 0, 0);
+  color-scheme: dark;
+}
+/* The clock plate (v1-clock.js reads --jv-clock-*): a solid plate in every theme so the time cuts through. */
+:root, :root[data-theme="jarvis"] { --jv-clock-bg: #010407; --jv-clock-fg: #f4fcff; --jv-clock-meta: #9cc4d6; --jv-clock-edge: #ffb547; }
+:root[data-theme="midnight"] { --jv-clock-bg: #000000; --jv-clock-fg: #ffffff; --jv-clock-meta: #a9b6d6; --jv-clock-edge: #ffb547; }
+:root[data-theme="daylight"] { --jv-clock-bg: #06283a; --jv-clock-fg: #ffffff; --jv-clock-meta: #b9dcec; --jv-clock-edge: #a85d00; }
+:root[data-theme="white"] { --jv-clock-bg: #0b0d10; --jv-clock-fg: #ffffff; --jv-clock-meta: #c4c9cf; --jv-clock-edge: #0b5cad; }
+:root[data-theme="black"] { --jv-clock-bg: #ffffff; --jv-clock-fg: #000000; --jv-clock-meta: #3b3b3b; --jv-clock-edge: #ffb547; }
+
+/* ---------- The header strip ---------- */
+:root .v1k-bar, :root .v1k-bar *, :root .v1k-dialog, :root .v1k-dialog *, :root .v1k-tour-card, :root .v1k-tour-card * { box-sizing: border-box; }
+:root .v1k-bar {
+  position: sticky; top: 0; z-index: 900; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+  min-height: 56px; padding: 6px 14px; background: var(--v1k-bar); color: var(--v1k-text);
+  border-bottom: 1px solid var(--v1k-line-2); font: 400 15px/1.4 var(--v1k-read); text-align: left;
+}
+:root .v1k-bar.v1k-inline { position: static; min-height: 0; padding: 0; background: transparent; border: 0; }
+:root .v1k-bar.v1k-fixed { position: fixed; left: 0; right: 0; }
+:root .v1k-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; color: var(--v1k-ink); text-decoration: none; }
+:root .v1k-brand svg { flex: 0 0 auto; width: 34px; height: 34px; }
+:root .v1k-product { font: 400 13px/1.25 var(--v1k-display); letter-spacing: .16em; text-transform: uppercase; color: var(--v1k-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .v1k-maker { font: 400 12px/1.3 var(--v1k-mono); letter-spacing: .06em; color: var(--v1k-muted); text-decoration: none; white-space: nowrap; border-bottom: 1px solid var(--v1k-line-2); padding-bottom: 1px; }
+:root .v1k-maker b { color: var(--v1k-amber); font-weight: 600; }
+:root .v1k-maker:hover, :root .v1k-maker:focus-visible { color: var(--v1k-ink); border-color: var(--v1k-accent); }
+:root .v1k-grow { flex: 1 1 auto; }
+:root .v1k-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+:root .v1k-clockhost .jv-clock { flex-wrap: nowrap; }
+:root .v1k-clockhost .jv-clock-extra { display: none; }
+:root .v1k-clockhost .jv-clock-plate { padding: 4px 10px 4px 9px; }
+:root .v1k-clockhost .jv-clock-time { font-size: 21px; }
+:root .v1k-tool {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--v1k-line-2);
+  background: transparent; color: var(--v1k-ink); font: 400 11px/1 var(--v1k-display); letter-spacing: .14em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+}
+:root .v1k-tool svg { width: 16px; height: 16px; flex: 0 0 auto; }
+:root .v1k-tool:hover { background: var(--v1k-hover); border-color: var(--v1k-line-strong); }
+:root .v1k-tool[aria-pressed="true"] { border-color: var(--v1k-accent); color: var(--v1k-accent); }
+:root .v1k-select {
+  width: auto; max-width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--v1k-line-2); background: var(--v1k-panel); color: var(--v1k-ink);
+  font: 400 14px/1 var(--v1k-read); cursor: pointer;
+}
+:root .v1k-bar :focus-visible, :root .v1k-dialog :focus-visible, :root .v1k-tour-card :focus-visible { outline: 2px solid var(--v1k-amber); outline-offset: 2px; }
+:root .v1k-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Buttons inside the kit's dialogs and tour ---------- */
+:root .v1k-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--v1k-line-strong); background: transparent; color: var(--v1k-ink);
+  font: 400 12px/1 var(--v1k-display); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; text-decoration: none;
+}
+:root .v1k-btn:hover { background: var(--v1k-hover); }
+:root .v1k-btn--primary { background: var(--v1k-accent); border-color: var(--v1k-accent); color: var(--v1k-on-accent); }
+:root .v1k-btn--primary:hover { background: var(--v1k-accent); filter: brightness(1.08); }
+:root .v1k-btn--sm { min-height: 34px; padding: 0 12px; font-size: 11px; }
+:root .v1k-btn--quiet { border-color: transparent; color: var(--v1k-muted); }
+:root .v1k-btn:disabled { opacity: .4; cursor: default; }
+:root .v1k-btn svg { width: 16px; height: 16px; }
+:root .v1k-code { font: 400 11px/1.4 var(--v1k-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--v1k-muted); }
+
+/* ---------- Dialogs: welcome, What to do, About ---------- */
+:root .v1k-dialog {
+  width: min(700px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; margin: auto;
+  border: 1px solid var(--v1k-line-2); background: var(--v1k-panel); color: var(--v1k-text);
+  font: 300 16px/1.55 var(--v1k-read); text-align: left; box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 24px var(--v1k-glow);
+}
+:root .v1k-dialog::backdrop { background: var(--v1k-scrim); }
+:root .v1k-dialog a { color: var(--v1k-accent); }
+:root .v1k-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--v1k-line-2); }
+:root .v1k-dialog-head h2 { margin: 0; font: 400 12.5px/1.4 var(--v1k-display); letter-spacing: .22em; text-transform: uppercase; color: var(--v1k-ink); }
+:root .v1k-x { width: 36px; height: 36px; border: 1px solid var(--v1k-line-2); background: transparent; color: var(--v1k-ink); font-size: 20px; line-height: 1; cursor: pointer; }
+:root .v1k-x:hover { background: var(--v1k-hover); }
+:root .v1k-dialog-body { padding: 20px 22px 22px; overflow-y: auto; max-height: calc(100dvh - 120px); display: grid; gap: 14px; }
+:root .v1k-mark-row { display: flex; align-items: center; gap: 14px; }
+:root .v1k-mark-row svg { width: 52px; height: 52px; flex: 0 0 auto; }
+:root .v1k-mark-row h3 { margin: 2px 0 0; font: 400 20px/1.25 var(--v1k-display); letter-spacing: .18em; text-transform: uppercase; color: var(--v1k-ink); }
+:root .v1k-lede { margin: 0; font-size: 19px; font-weight: 300; line-height: 1.55; color: var(--v1k-text); }
+:root .v1k-who { margin: 0; padding: 12px 14px; border: 1px solid var(--v1k-line-2); border-left: 2px solid var(--v1k-amber); font-size: 15.5px; line-height: 1.55; color: var(--v1k-text); }
+:root .v1k-hint { margin: 0; font-size: 14.5px; color: var(--v1k-muted); }
+:root .v1k-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+:root .v1k-actions .v1k-btn { min-height: 46px; padding: 0 22px; }
+:root .v1k-help-list { list-style: none; margin: 0; padding: 0; counter-reset: v1k-step; }
+:root .v1k-help-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--v1k-line); counter-increment: v1k-step; }
+:root .v1k-help-list li::before { content: counter(v1k-step, decimal-leading-zero); grid-row: 1 / span 2; font: 400 12px/1.7 var(--v1k-display); letter-spacing: .1em; color: var(--v1k-accent); }
+:root .v1k-help-list h3 { margin: 0; font: 600 16.5px/1.35 var(--v1k-read); color: var(--v1k-ink); }
+:root .v1k-help-list p { margin: 2px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--v1k-text); }
+:root .v1k-products { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+:root .v1k-products li { padding: 10px 12px; border: 1px solid var(--v1k-line-2); }
+:root .v1k-products b { display: block; font: 400 11.5px/1.5 var(--v1k-display); letter-spacing: .16em; text-transform: uppercase; }
+:root .v1k-products span { font-size: 15px; color: var(--v1k-text); }
+:root .v1k-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; font-size: 14.5px; }
+:root .v1k-facts dt { font: 400 11px/1.7 var(--v1k-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--v1k-muted); }
+:root .v1k-facts dd { margin: 0; }
+
+/* ---------- Narration transport (welcome, help, tour) ---------- */
+:root .v1k-narr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 12px; border-top: 1px solid var(--v1k-line-2); }
+:root .v1k-narr-play { min-width: 96px; }
+:root .v1k-speed { display: inline-flex; align-items: center; border: 1px solid var(--v1k-line-strong); }
+:root .v1k-speed button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--v1k-ink); font: 400 17px/1 var(--v1k-mono); cursor: pointer; }
+:root .v1k-speed button:hover { background: var(--v1k-hover); }
+:root .v1k-speed button:disabled { opacity: .35; cursor: default; }
+:root .v1k-speed output { min-width: 50px; text-align: center; font: 400 13px/1 var(--v1k-mono); color: var(--v1k-ink); }
+:root .v1k-narr .v1k-select { flex: 1 1 150px; min-height: 36px; }
+:root .v1k-narr-note { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--v1k-muted); }
+:root .v1k-narr-note:empty { display: none; }
+:root .v1k-wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+:root .v1k-wave i { display: block; width: 2px; height: 4px; background: currentColor; }
+:root .v1k-playing .v1k-wave i { animation: v1k-wave 900ms ease-in-out infinite; }
+:root .v1k-wave i:nth-child(2) { animation-delay: 150ms; }
+:root .v1k-wave i:nth-child(3) { animation-delay: 300ms; }
+@keyframes v1k-wave { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+:root .v1k-speaking .v1k-narrated .v1k-w { color: var(--v1k-muted); }
+:root .v1k-speaking .v1k-narrated .v1k-w.v1k-said { color: var(--v1k-ink); }
+:root .v1k-narrated .v1k-w.v1k-now { color: var(--v1k-on-word) !important; background: var(--v1k-word); box-shadow: 0 0 0 2px var(--v1k-word); }
+
+/* ---------- Guided tour ---------- */
+:root .v1k-tour-hole {
+  position: fixed; z-index: 1000; pointer-events: none; border: 2px solid var(--v1k-accent);
+  box-shadow: 0 0 0 200vmax var(--v1k-scrim), 0 0 24px var(--v1k-glow);
+  transition: left 420ms var(--v1k-ease), top 420ms var(--v1k-ease), width 420ms var(--v1k-ease), height 420ms var(--v1k-ease);
+}
+:root .v1k-tour-card {
+  position: fixed; z-index: 1001; width: min(440px, calc(100vw - 24px)); padding: 16px 18px 14px;
+  background: var(--v1k-panel); color: var(--v1k-text); border: 1px solid var(--v1k-line-2);
+  font: 300 16px/1.55 var(--v1k-read); text-align: left; box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  transition: left 420ms var(--v1k-ease), top 420ms var(--v1k-ease);
+}
+:root .v1k-tour-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+:root .v1k-tour-progress { display: flex; gap: 4px; flex-wrap: wrap; }
+:root .v1k-tour-progress i { display: block; width: 14px; height: 2px; background: var(--v1k-line-2); }
+:root .v1k-tour-progress i.v1k-done { background: var(--v1k-accent); }
+:root .v1k-tour-progress i.v1k-here { background: var(--v1k-amber); box-shadow: 0 0 8px var(--v1k-amber); }
+:root .v1k-tour-title { margin: 10px 0 8px; font: 400 13px/1.4 var(--v1k-display); letter-spacing: .18em; text-transform: uppercase; color: var(--v1k-ink); outline: none; }
+:root .v1k-tour-body { margin: 0 0 12px; font-size: 17px; line-height: 1.6; color: var(--v1k-text); }
+:root .v1k-tour-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+:root .v1k-tour-card .v1k-narr { margin-top: 12px; }
+:root .v1k-tour-card.v1k-speaking .v1k-tour-body .v1k-w { color: var(--v1k-muted); }
+:root .v1k-tour-card.v1k-speaking .v1k-tour-body .v1k-w.v1k-said { color: var(--v1k-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root .v1k-tour-hole, :root .v1k-tour-card { transition: none; }
+  :root .v1k-playing .v1k-wave i { animation: none; height: 8px; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 860px) {
+  :root .v1k-bar { gap: 6px 8px; padding: 6px 10px; }
+  :root .v1k-brand svg { width: 28px; height: 28px; }
+  :root .v1k-product { font-size: 11.5px; letter-spacing: .12em; }
+  :root .v1k-tools { margin-left: 0; width: 100%; gap: 5px; }
+  :root .v1k-tool { height: 38px; padding: 0 9px; }
+  :root .v1k-tool .v1k-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :root .v1k-clockhost { margin-right: auto; }
+  :root .v1k-clockhost .jv-clock-meta { display: none; }
+  :root .v1k-clockhost .jv-clock-time { font-size: 18px; }
+  :root .v1k-clockhost .jv-clock-plate { padding: 4px 8px; }
+  :root .v1k-select { height: 38px; max-width: 120px; }
+  :root .v1k-tour-card { left: 10px !important; right: 10px; width: auto; top: auto !important; bottom: calc(10px + env(safe-area-inset-bottom)); max-height: 58dvh; overflow-y: auto; }
+  :root .v1k-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; }
+  :root .v1k-dialog-body { max-height: calc(100dvh - 62px); padding: 18px 16px; }
+  :root .v1k-mark-row h3 { font-size: 16px; }
+  :root .v1k-lede { font-size: 17.5px; }
+  :root .v1k-actions .v1k-btn { flex: 1 1 auto; }
+}
+
+/* The V1 kit clock (docs/standards/bse-001/v1-kit/v1.css), with the kit's own fallbacks for hosts without v1.css. */
+:root .jv-clock { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+:root .jv-clock-plate { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 12px; background: var(--jv-clock-bg); color: var(--jv-clock-fg);
+  border-bottom: 2px solid var(--jv-clock-edge, #ffb547); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+:root .jv-clock-time { font-family: var(--v1k-mono); font-weight: 600; font-size: 25px; -webkit-font-smoothing: antialiased; line-height: 1; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+  color: var(--jv-clock-fg); background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+:root .jv-clock-time .ap { font-size: 11px; margin-left: 4px; vertical-align: 6px; letter-spacing: .1em; }
+:root .jv-clock-meta { display: grid; gap: 3px; font-family: var(--v1k-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--jv-clock-meta); white-space: nowrap; }
+:root .jv-clock-meta .place { color: var(--jv-clock-fg); font-weight: 400; }
+:root .jv-clock-pop { position: absolute; top: calc(100% + 10px); right: 0; z-index: 950; width: min(320px, calc(100vw - 32px)); padding: 14px; display: grid; gap: 8px; background: var(--v1k-panel); border: 1px solid var(--v1k-line-2); }
+:root .jv-clock-pop[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .jv-clock-tickflash .jv-clock-plate { animation: v1k-clock-tick 1.2s var(--v1k-ease); } }
+@keyframes v1k-clock-tick { 0% { box-shadow: 0 0 0 0 var(--v1k-amber); } 30% { box-shadow: 0 0 18px 2px var(--v1k-amber); } 100% { box-shadow: 0 0 0 0 transparent; } }
